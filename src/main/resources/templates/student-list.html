@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh Sách Sinh Viên</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script>
+        // Script để lấy tất cả IDs của các checkbox đã chọn
+        function getSelectedStudentIds() {
+            const checkboxes = document.querySelectorAll('input[name="selectedStudents"]:checked');
+            return Array.from(checkboxes).map(cb => cb.value).join(',');
+        }
+
+        // Xử lý submit batch update
+        function submitBatchUpdate() {
+            const selectedIds = getSelectedStudentIds();
+            const newStatus = document.getElementById('newStatusSelect').value;
+
+            if (!selectedIds) {
+                alert("Vui lòng chọn ít nhất một sinh viên để cập nhật.");
+                return false;
+            }
+            if (!newStatus) {
+                alert("Vui lòng chọn trạng thái mới.");
+                return false;
+            }
+
+            // Gán giá trị IDs vào input hidden và submit form
+            document.getElementById('studentIdsInput').value = selectedIds;
+            document.getElementById('batchUpdateForm').submit();
+        }
+    </script>
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Danh Sách Sinh Viên</h2>
+    <hr>
+
+    <a th:href="@{/students/new}" class="btn btn-success mb-3">Thêm Sinh Viên Mới</a>
+
+    <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/students}" method="get" class="form-inline mb-3">
+        <input type="text" name="name" class="form-control mr-2" placeholder="Lọc theo Tên" th:value="${nameFilter}">
+        <input type="text" name="code" class="form-control mr-2" placeholder="Lọc theo Mã" th:value="${codeFilter}">
+        <button type="submit" class="btn btn-info">Tìm Kiếm</button>
+        <a th:href="@{/students}" class="btn btn-secondary ml-2">Xóa Lọc</a>
+    </form>
+
+    <form id="batchUpdateForm" th:action="@{/students/batch-update-status}" method="post" class="form-inline mb-3">
+        <input type="hidden" id="studentIdsInput" name="studentIds">
+
+        <select name="newStatus" id="newStatusSelect" class="form-control mr-2" required>
+            <option value="">-- Chọn Trạng Thái Mới --</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.name}"></option>
+        </select>
+        <button type="button" onclick="submitBatchUpdate()" class="btn btn-warning">Cập Nhật Trạng Thái Đã Chọn</button>
+    </form>
+
+    <table class="table table-bordered table-hover">
+        <thead class="thead-dark">
+        <tr>
+            <th>Chọn</th>
+            <th>ID</th>
+            <th>Tên</th>
+            <th>Mã SV</th>
+            <th>Email</th>
+            <th>Lớp Học</th>
+            <th>Trạng Thái</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="student : ${students}">
+            <td>
+                <input type="checkbox" name="selectedStudents" th:value="${student.id}">
+            </td>
+            <td th:text="${student.id}">1</td>
+            <td th:text="${student.name}">Nguyễn Văn A</td>
+            <td th:text="${student.code}">SV001</td>
+            <td th:text="${student.email}">a@example.com</td>
+            <td th:text="${student.clazz.name}">Lớp A1</td>
+            <td th:text="${student.status}" th:classappend="${student.status.name() == 'ACTIVE' ? 'text-success font-weight-bold' : 'text-danger'}">ACTIVE</td>
+        </tr>
+        <tr th:if="${students.empty}">
+            <td colspan="7" class="text-center">Không tìm thấy sinh viên nào.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

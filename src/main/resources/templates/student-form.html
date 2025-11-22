@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm Sinh Viên Mới</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Thêm Sinh Viên Mới</h2>
+    <hr>
+    <form th:action="@{/students}" th:object="${student}" method="post">
+
+        <div class="form-group">
+            <label for="name">Tên Sinh Viên</label>
+            <input type="text" th:field="*{name}" class="form-control" id="name" placeholder="Nhập tên">
+            <small class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="code">Mã Sinh Viên</label>
+            <input type="text" th:field="*{code}" class="form-control" id="code" placeholder="Ví dụ: SV001">
+            <small class="text-danger" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="text" th:field="*{email}" class="form-control" id="email" placeholder="Nhập email">
+            <small class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="classId">Lớp Học</label>
+            <select th:field="*{clazz}" class="form-control" id="classId">
+                <option value="">-- Chọn Lớp --</option>
+                <option th:each="cl : ${classes}"
+                        th:value="${cl.id}"
+                        th:text="${cl.name}">Lớp Mẫu</option>
+            </select>
+            <small class="text-danger" th:if="${#fields.hasErrors('clazz')}" th:errors="*{clazz}"></small>
+        </div>
+
+        <div class="form-group">
+            <label for="status">Trạng thái</label>
+            <select th:field="*{status}" class="form-control" id="status">
+                <option th:each="s : ${statuses}"
+                        th:value="${s}"
+                        th:text="${s.name}">ACTIVE</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Lưu Sinh Viên</button>
+        <a th:href="@{/students}" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>
+</body>
+</html>
